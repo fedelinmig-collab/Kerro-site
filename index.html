@@ -74,7 +74,7 @@
         text-decoration:none;font-weight:400;font-size:.86rem;background:var(--accent-deep);color:#fff;
         padding:9px 16px;border-radius:999px;display:inline-flex;align-items:center;min-height:44px;
       }
-      nav.top a.navcta:hover{background:#0077ed}
+      nav.top a.navcta:hover{background:#0068d1}
 
       /* ---------- Hero ---------- */
       .hero{background:var(--bg);text-align:center;overflow:hidden}
@@ -94,7 +94,7 @@
         padding:12px 24px;border-radius:999px;font-size:1rem;border:1px solid transparent;cursor:pointer;
       }
       .btn-primary{background:var(--accent-deep);color:#fff}
-      .btn-primary:hover{background:#0077ed}
+      .btn-primary:hover{background:#0068d1}
       .btn-ghost{background:transparent;color:var(--accent);border-color:var(--accent)}
       .btn-ghost:hover{background:rgba(41,151,255,.1)}
       .text-link{display:inline-flex;align-items:center;padding:12px 6px;color:var(--accent);text-decoration:none;font-weight:600}
@@ -290,8 +290,12 @@
         border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);font-size:.88rem;
       }
       footer .wrap{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}
-      footer a{color:var(--ink-2);font-weight:500;text-decoration:none}
+      footer a{color:var(--ink-2);font-weight:500;text-decoration:none;display:inline-block;padding:6px 0}
       footer a:hover{text-decoration:underline}
+    
+      .skip-link{position:absolute;left:-9999px;top:0;z-index:1000;background:#ffffff;color:#000000;padding:12px 16px;font-weight:600;text-decoration:none;border-radius:0 0 8px 0}
+      .skip-link:focus{left:0}
+      .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     </style>
     <script type="application/ld+json">
     {
@@ -338,6 +342,7 @@
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
 
     <nav class="top" aria-label="Navigation principale">
       <div class="wrap">
@@ -383,7 +388,7 @@
       </div>
     </header>
 
-    <main>
+    <main id="contenu" tabindex="-1">
     <!-- PRESTATIONS -->
     <section id="prestations">
       <div class="wrap">
@@ -490,6 +495,7 @@
           <button type="button" data-filter="film" aria-pressed="false">Films</button>
           <button type="button" data-filter="mode" aria-pressed="false">Mode</button>
         </div>
+        <p class="visually-hidden" id="filterStatus" role="status" aria-live="polite">3 projets affichés</p>
 
         <div class="projects">
           <article class="project" data-cat="film">
@@ -773,15 +779,21 @@
       (function () {
         var buttons = document.querySelectorAll('.filters button');
         var cards = document.querySelectorAll('.project');
+        var status = document.getElementById('filterStatus');
         buttons.forEach(function (btn) {
           btn.addEventListener('click', function () {
             buttons.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
             btn.setAttribute('aria-pressed', 'true');
             var f = btn.getAttribute('data-filter');
+            var visible = 0;
             cards.forEach(function (card) {
               var show = f === 'all' || card.getAttribute('data-cat') === f;
               card.hidden = !show;
+              if (show) { visible += 1; }
             });
+            if (status) {
+              status.textContent = visible + (visible > 1 ? ' projets affichés' : ' projet affiché');
+            }
           });
         });
       })();
