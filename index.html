@@ -66,10 +66,8 @@
       /* ---------- Nav ---------- */
       nav.top{
         position:sticky;top:0;z-index:40;
-        background:rgba(0,0,0,.72);
-        backdrop-filter:blur(16px);
-        -webkit-backdrop-filter:blur(16px);
-        border-bottom:1px solid rgba(255,255,255,.08);
+        background:var(--bg);
+        border-bottom:1px solid var(--line);
       }
       nav.top .wrap{display:flex;align-items:center;gap:4px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
       nav.top a.navlink{
@@ -659,93 +657,6 @@
         .track-pre{opacity:1;letter-spacing:.02em;transform:none}
       }
 
-      /* ---------- Verre dépoli subtil, façon Apple (16 déc. 2026) ----------
-         Quatre surfaces seulement : navigation, capsule d'informations du
-         hero, bouton secondaire et formulaire de contact. Les cartes de
-         prestations, projets, méthode et contact direct restent mates pour
-         éviter l'effet répété et limiter le coût du flou, surtout mobile.
-         Fond de secours quasi opaque si backdrop-filter n'est pas géré. */
-      nav.top{
-        background:linear-gradient(180deg,rgba(22,27,35,.90),rgba(5,8,12,.88));
-        border-bottom:1px solid rgba(255,255,255,.10);
-        box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 10px 30px rgba(0,0,0,.18);
-      }
-      .hero .meta{
-        width:fit-content;max-width:100%;margin-inline:auto;
-        padding:14px 24px;border-radius:999px;
-        background:linear-gradient(135deg,rgba(24,31,42,.90),rgba(10,14,20,.88));
-        border:1px solid rgba(255,255,255,.11);
-        box-shadow:inset 0 1px 0 rgba(255,255,255,.12),
-                   inset 0 -1px 0 rgba(255,255,255,.035),
-                   0 18px 42px rgba(0,0,0,.22);
-      }
-      .btn-ghost{
-        background:linear-gradient(135deg,rgba(28,45,66,.88),rgba(10,20,32,.86));
-        border-color:rgba(125,211,252,.42);
-        box-shadow:inset 0 1px 0 rgba(255,255,255,.14),
-                   inset 0 -1px 0 rgba(41,151,255,.12),
-                   0 10px 28px rgba(0,0,0,.20);
-      }
-      .btn-ghost:hover{background:linear-gradient(135deg,rgba(35,58,84,.92),rgba(13,28,44,.90))}
-      form.brief{
-        background:linear-gradient(145deg,rgba(25,31,40,.92),rgba(13,16,21,.90) 58%,rgba(10,17,26,.92));
-        border:1px solid rgba(255,255,255,.10);
-        box-shadow:inset 0 1px 0 rgba(255,255,255,.10),
-                   inset 0 -1px 0 rgba(255,255,255,.03),
-                   0 24px 56px rgba(0,0,0,.24);
-      }
-      @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-        nav.top{
-          background:linear-gradient(180deg,rgba(24,30,39,.66),rgba(5,8,12,.60));
-          backdrop-filter:blur(18px) saturate(160%);
-          -webkit-backdrop-filter:blur(18px) saturate(160%);
-        }
-        .hero .meta{
-          background:linear-gradient(135deg,rgba(30,39,52,.52),rgba(10,15,22,.58));
-          backdrop-filter:blur(16px) saturate(150%);
-          -webkit-backdrop-filter:blur(16px) saturate(150%);
-        }
-        .btn-ghost{
-          background:linear-gradient(135deg,rgba(41,78,116,.38),rgba(10,25,42,.46));
-          backdrop-filter:blur(14px) saturate(155%);
-          -webkit-backdrop-filter:blur(14px) saturate(155%);
-        }
-        .btn-ghost:hover{background:linear-gradient(135deg,rgba(48,92,136,.46),rgba(13,34,56,.52))}
-        form.brief{
-          background:linear-gradient(145deg,rgba(29,36,46,.62),rgba(14,17,22,.66) 58%,rgba(10,20,32,.64));
-          backdrop-filter:blur(18px) saturate(145%);
-          -webkit-backdrop-filter:blur(18px) saturate(145%);
-        }
-      }
-      @media (max-width:759px){
-        /* Flou réduit sur téléphone : surfaces plus petites, coût maîtrisé. */
-        .hero .meta{border-radius:24px;padding:14px 18px}
-        @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-          nav.top{
-            backdrop-filter:blur(12px) saturate(145%);
-            -webkit-backdrop-filter:blur(12px) saturate(145%);
-          }
-          .hero .meta,.btn-ghost{
-            backdrop-filter:blur(10px) saturate(140%);
-            -webkit-backdrop-filter:blur(10px) saturate(140%);
-          }
-          form.brief{
-            backdrop-filter:blur(8px) saturate(130%);
-            -webkit-backdrop-filter:blur(8px) saturate(130%);
-          }
-        }
-      }
-      /* Textes sur verre : gris et bleu éclaircis pour garder AA
-         même quand la lumière ambiante passe derrière la surface. */
-      .hero .meta{color:#aaaab1}
-      form.brief p.hint{color:#aaaab1}
-      .btn-ghost{color:#74c2ff}
-      @media (prefers-reduced-transparency: reduce){
-        nav.top,.hero .meta,.btn-ghost,form.brief{
-          background:#11151b;
-          backdrop-filter:none;-webkit-backdrop-filter:none;
-        }
-      }
     </style>
     <script type="application/ld+json">
     {
