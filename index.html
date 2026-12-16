@@ -338,11 +338,11 @@
       }
       /* Apparition au scroll : active uniquement si JS tourne et sans reduced-motion.
          Sans JS, tout le contenu reste visible. */
-      html.js .reveal{opacity:0;transform:translateY(14px)}
+      html.js .reveal{opacity:0;transform:translateY(10px)}
       html.js .reveal.is-visible{
         opacity:1;transform:translateY(0);
-        transition:opacity 300ms var(--ease-out-cubic) var(--reveal-delay,0ms),
-                   transform 300ms var(--ease-out-quint) var(--reveal-delay,0ms),
+        transition:opacity 680ms cubic-bezier(.22,.61,.21,1) var(--reveal-delay,0ms),
+                   transform 760ms cubic-bezier(.16,.84,.24,1) var(--reveal-delay,0ms),
                    box-shadow 200ms var(--ease-out-quint),background-color 150ms ease;
       }
       @media (hover:hover) and (pointer:fine){
@@ -508,7 +508,7 @@
         .direct a.card{padding:20px;gap:14px}
         .hero::before{animation-duration:24s}
         .hero::after{animation-duration:28s}
-        html.js .reveal{transform:translateY(8px)}
+        html.js .reveal{transform:translateY(6px)}
         html.js .reveal.is-visible{transition-delay:0ms}
       }
       /* Retour visuel au toucher, sans supposer de survol */
@@ -605,21 +605,21 @@
         padding-bottom:.13em;margin-bottom:-.13em;
       }
       .w-inner{
-        display:inline-block;opacity:0;filter:blur(7px);
-        transform:translate3d(0,112%,0) rotate(2.5deg);transform-origin:0 100%;
-        transition:transform 780ms var(--ease-out-quint) var(--d,0ms),
-                   opacity 520ms ease var(--d,0ms),
-                   filter 640ms ease var(--d,0ms);
+        display:inline-block;opacity:0;filter:blur(10px);
+        transform:translate3d(0,.34em,0) scale(.992);transform-origin:50% 100%;
+        transition:transform 1180ms cubic-bezier(.16,.84,.24,1) var(--d,0ms),
+                   opacity 980ms cubic-bezier(.22,.61,.21,1) var(--d,0ms),
+                   filter 1120ms cubic-bezier(.22,.61,.21,1) var(--d,0ms);
         will-change:transform,opacity,filter;
       }
-      .split-in .w-inner{transform:translate3d(0,0,0) rotate(0deg);opacity:1;filter:blur(0)}
+      .split-in .w-inner{transform:translate3d(0,0,0) scale(1);opacity:1;filter:blur(0)}
       /* Mot cle en degrade bleu vivant, un par titre au maximum */
       .w-inner.w-key{
         background:linear-gradient(100deg,var(--accent) 10%,#7dd3fc 45%,var(--accent-deep) 75%,var(--accent) 100%);
         background-size:220% 100%;background-position:0% 50%;
         -webkit-background-clip:text;background-clip:text;
         -webkit-text-fill-color:transparent;color:transparent;
-        animation:key-shine 7s ease-in-out infinite alternate;
+        animation:key-shine 10s ease-in-out infinite alternate;
       }
       @keyframes key-shine{
         from{background-position:0% 50%}
@@ -628,14 +628,15 @@
       /* Survol du titre : vague douce mot apres mot, bureau uniquement */
       @media (hover:hover) and (pointer:fine){
         h1.split-in:hover .w-inner,h2.split-in:hover .w-inner{
-          transform:translate3d(0,-.045em,0);transition-delay:var(--hd,0ms);
+          transform:translate3d(0,-.025em,0);transition-delay:var(--hd,0ms);
         }
       }
       /* Etiquettes de section : interlettrage qui se resserre, facon Apple */
       .track-pre{
-        opacity:0;letter-spacing:.34em;transform:translate3d(0,6px,0);
-        transition:opacity 600ms ease,letter-spacing 780ms var(--ease-out-quint),
-                   transform 700ms var(--ease-out-quint);
+        opacity:0;letter-spacing:.16em;transform:translate3d(0,4px,0);
+        transition:opacity 920ms cubic-bezier(.22,.61,.21,1),
+                   letter-spacing 1120ms cubic-bezier(.16,.84,.24,1),
+                   transform 1040ms cubic-bezier(.16,.84,.24,1);
       }
       .track-in{opacity:1;letter-spacing:.02em;transform:translate3d(0,0,0)}
       /* Soulignement anime des liens texte */
@@ -656,6 +657,89 @@
         .ambient{display:none}
         .w-inner{opacity:1!important;filter:none!important;transform:none!important}
         .track-pre{opacity:1;letter-spacing:.02em;transform:none}
+      }
+
+      /* ---------- Verre dépoli subtil, façon Apple (16 déc. 2026) ----------
+         Quatre surfaces seulement : navigation, capsule d'informations du
+         hero, bouton secondaire et formulaire de contact. Les cartes de
+         prestations, projets, méthode et contact direct restent mates pour
+         éviter l'effet répété et limiter le coût du flou, surtout mobile.
+         Fond de secours quasi opaque si backdrop-filter n'est pas géré. */
+      nav.top{
+        background:linear-gradient(180deg,rgba(22,27,35,.90),rgba(5,8,12,.88));
+        border-bottom:1px solid rgba(255,255,255,.10);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 10px 30px rgba(0,0,0,.18);
+      }
+      .hero .meta{
+        width:fit-content;max-width:100%;margin-inline:auto;
+        padding:14px 24px;border-radius:999px;
+        background:linear-gradient(135deg,rgba(24,31,42,.90),rgba(10,14,20,.88));
+        border:1px solid rgba(255,255,255,.11);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.12),
+                   inset 0 -1px 0 rgba(255,255,255,.035),
+                   0 18px 42px rgba(0,0,0,.22);
+      }
+      .btn-ghost{
+        background:linear-gradient(135deg,rgba(28,45,66,.88),rgba(10,20,32,.86));
+        border-color:rgba(125,211,252,.42);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.14),
+                   inset 0 -1px 0 rgba(41,151,255,.12),
+                   0 10px 28px rgba(0,0,0,.20);
+      }
+      .btn-ghost:hover{background:linear-gradient(135deg,rgba(35,58,84,.92),rgba(13,28,44,.90))}
+      form.brief{
+        background:linear-gradient(145deg,rgba(25,31,40,.92),rgba(13,16,21,.90) 58%,rgba(10,17,26,.92));
+        border:1px solid rgba(255,255,255,.10);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.10),
+                   inset 0 -1px 0 rgba(255,255,255,.03),
+                   0 24px 56px rgba(0,0,0,.24);
+      }
+      @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+        nav.top{
+          background:linear-gradient(180deg,rgba(24,30,39,.66),rgba(5,8,12,.60));
+          backdrop-filter:blur(18px) saturate(160%);
+          -webkit-backdrop-filter:blur(18px) saturate(160%);
+        }
+        .hero .meta{
+          background:linear-gradient(135deg,rgba(30,39,52,.52),rgba(10,15,22,.58));
+          backdrop-filter:blur(16px) saturate(150%);
+          -webkit-backdrop-filter:blur(16px) saturate(150%);
+        }
+        .btn-ghost{
+          background:linear-gradient(135deg,rgba(41,78,116,.38),rgba(10,25,42,.46));
+          backdrop-filter:blur(14px) saturate(155%);
+          -webkit-backdrop-filter:blur(14px) saturate(155%);
+        }
+        .btn-ghost:hover{background:linear-gradient(135deg,rgba(48,92,136,.46),rgba(13,34,56,.52))}
+        form.brief{
+          background:linear-gradient(145deg,rgba(29,36,46,.62),rgba(14,17,22,.66) 58%,rgba(10,20,32,.64));
+          backdrop-filter:blur(18px) saturate(145%);
+          -webkit-backdrop-filter:blur(18px) saturate(145%);
+        }
+      }
+      @media (max-width:759px){
+        /* Flou réduit sur téléphone : surfaces plus petites, coût maîtrisé. */
+        .hero .meta{border-radius:24px;padding:14px 18px}
+        @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+          nav.top{
+            backdrop-filter:blur(12px) saturate(145%);
+            -webkit-backdrop-filter:blur(12px) saturate(145%);
+          }
+          .hero .meta,.btn-ghost{
+            backdrop-filter:blur(10px) saturate(140%);
+            -webkit-backdrop-filter:blur(10px) saturate(140%);
+          }
+          form.brief{
+            backdrop-filter:blur(8px) saturate(130%);
+            -webkit-backdrop-filter:blur(8px) saturate(130%);
+          }
+        }
+      }
+      @media (prefers-reduced-transparency: reduce){
+        nav.top,.hero .meta,.btn-ghost,form.brief{
+          background:#11151b;
+          backdrop-filter:none;-webkit-backdrop-filter:none;
+        }
       }
     </style>
     <script type="application/ld+json">
@@ -1202,7 +1286,7 @@
     </script>
   
     <script>
-      // Apparitions douces au scroll (animate-skill) : transform + opacity, 300 ms ease-out,
+      // Apparitions diffuses au scroll : fondu long, faible déplacement,
       // léger décalage en cascade plafonné. Aucune animation si prefers-reduced-motion.
       (function () {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
@@ -1223,7 +1307,7 @@
             if (!seen.has(el)) { seen.add(el); targets.push(el); }
           });
         });
-        // Cascade par groupe de frères et sœurs, 60 ms par cran, 180 ms maximum
+        // Cascade par groupe de frères et sœurs, 45 ms par cran, 135 ms maximum
         var byParent = new Map();
         targets.forEach(function (el) {
           var parent = el.parentElement;
@@ -1232,7 +1316,7 @@
         });
         byParent.forEach(function (group) {
           group.forEach(function (el, i) {
-            el.style.setProperty('--reveal-delay', Math.min(i, 3) * 60 + 'ms');
+            el.style.setProperty('--reveal-delay', Math.min(i, 3) * 45 + 'ms');
           });
         });
         targets.forEach(function (el) { el.classList.add('reveal'); });
@@ -1406,7 +1490,7 @@
         window.addEventListener('resize', ambientKick, { passive: true });
         ambientKick();
 
-        /* ----- Gros titres : devoilement mot par mot ----- */
+        /* ----- Gros titres : arrivee diffuse mot par mot ----- */
         var keyWords = ['images.', 'visible.', 'Parlons-en.'];
         var headings = Array.prototype.slice.call(document.querySelectorAll('h1, h2'));
         headings.forEach(function (heading) {
@@ -1422,8 +1506,8 @@
             mask.setAttribute('aria-hidden', 'true');
             var inner = document.createElement('span');
             inner.className = 'w-inner' + (keyWords.indexOf(word) !== -1 ? ' w-key' : '');
-            inner.style.setProperty('--d', Math.min(i * 55, 550) + 'ms');
-            inner.style.setProperty('--hd', Math.min(i * 28, 280) + 'ms');
+            inner.style.setProperty('--d', Math.min(i * 38, 380) + 'ms');
+            inner.style.setProperty('--hd', Math.min(i * 20, 200) + 'ms');
             inner.textContent = word;
             mask.appendChild(inner);
             heading.appendChild(mask);
@@ -1440,7 +1524,7 @@
                 headingObserver.unobserve(entry.target);
               }
             });
-          }, { threshold: 0.3, rootMargin: '0px 0px -6% 0px' });
+          }, { threshold: 0.18, rootMargin: '0px 0px -2% 0px' });
           headings.forEach(function (heading) {
             if (heading !== heroTitle) { headingObserver.observe(heading); }
           });
@@ -1468,7 +1552,7 @@
                 labelObserver.unobserve(entry.target);
               }
             });
-          }, { threshold: 0.4 });
+          }, { threshold: 0.25 });
           labels.forEach(function (label) { labelObserver.observe(label); });
         } else {
           labels.forEach(function (label) { label.classList.add('track-in'); });
