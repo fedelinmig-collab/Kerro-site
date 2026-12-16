@@ -358,6 +358,112 @@
       @media (prefers-reduced-motion: reduce){
         html.js .reveal,html.js .reveal.is-visible{opacity:1!important;transform:none!important}
       }
+
+      /* ---------- Animations référencées, sélection sobre ----------
+         Apple et studios Awwwards : titre et image du hero qui se posent en douceur.
+         Stripe : lumière ambiante lente derrière le hero.
+         Linear : halo qui suit le curseur dans les cartes, bordure éclairée au survol.
+         Emil Kowalski : boutons du hero légèrement magnétiques, en JS plus bas.
+         Transform et opacity uniquement, aucune ressource externe. */
+      .scroll-progress{
+        position:fixed;inset:0 auto auto 0;z-index:80;width:100%;height:3px;
+        background:linear-gradient(90deg,var(--accent-deep),var(--accent),#7dd3fc);
+        opacity:.9;pointer-events:none;transform:scaleX(0);transform-origin:left center;
+      }
+      .hero{position:relative;isolation:isolate}
+      .hero::before,.hero::after{
+        content:"";position:absolute;z-index:0;border-radius:50%;pointer-events:none;
+      }
+      .hero::before{
+        width:min(76vw,780px);aspect-ratio:1;left:50%;top:-38%;
+        background:radial-gradient(circle,rgba(41,151,255,.20) 0,rgba(41,151,255,.07) 38%,transparent 68%);
+        transform:translate3d(-64%,0,0) scale(1);
+        animation:hero-light-drift 16s ease-in-out infinite alternate;
+      }
+      .hero::after{
+        width:min(52vw,540px);aspect-ratio:1;right:-16%;top:22%;
+        background:radial-gradient(circle,rgba(125,211,252,.11) 0,rgba(41,151,255,.04) 42%,transparent 70%);
+        transform:translate3d(0,0,0) scale(1);
+        animation:hero-light-drift-alt 19s ease-in-out infinite alternate;
+      }
+      .hero.is-offscreen::before,.hero.is-offscreen::after{animation-play-state:paused}
+      .hero .wrap{position:relative;z-index:1}
+      @keyframes hero-light-drift{
+        from{transform:translate3d(-64%,0,0) scale(1);opacity:.82}
+        to{transform:translate3d(-42%,5%,0) scale(1.08);opacity:1}
+      }
+      @keyframes hero-light-drift-alt{
+        from{transform:translate3d(0,0,0) scale(1);opacity:.72}
+        to{transform:translate3d(-9%,-7%,0) scale(1.1);opacity:1}
+      }
+      .hero h1{animation:hero-title-settle 900ms var(--ease-out-quint) 80ms both}
+      @keyframes hero-title-settle{
+        from{opacity:0;transform:translate3d(0,30px,0) scale(.985)}
+        58%{opacity:1}
+        to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+      }
+      .hero figure.media img{
+        transform:scale(1.07);
+        animation:hero-image-settle 1400ms var(--ease-out-quint) 120ms backwards;
+      }
+      @keyframes hero-image-settle{
+        from{transform:translate3d(0,12px,0) scale(1.085)}
+        to{transform:translate3d(0,0,0) scale(1.07)}
+      }
+      @media (max-width:759px){
+        .hero::before{width:128vw;top:-24%;opacity:.62}
+        .hero::after{width:92vw;right:-48%;opacity:.5}
+      }
+
+      /* Halo Linear : actif seulement quand JS confirme l'absence de reduced-motion. */
+      html.motion-enhanced .service,html.motion-enhanced .project,
+      html.motion-enhanced .step,html.motion-enhanced .direct a.card{
+        position:relative;isolation:isolate;overflow:hidden;
+      }
+      html.motion-enhanced .service::before,html.motion-enhanced .project::before,
+      html.motion-enhanced .step::before,html.motion-enhanced .direct a.card::before{
+        content:"";position:absolute;z-index:0;left:0;top:0;width:460px;height:460px;
+        border-radius:50%;pointer-events:none;opacity:0;
+        background:radial-gradient(circle,rgba(41,151,255,.20) 0,rgba(41,151,255,.08) 34%,transparent 68%);
+        transform:translate3d(calc(var(--spot-x,50%) - 50%),calc(var(--spot-y,50%) - 50%),0);
+        transition:opacity 220ms ease;
+      }
+      html.motion-enhanced .service::after,html.motion-enhanced .project::after,
+      html.motion-enhanced .step::after,html.motion-enhanced .direct a.card::after{
+        content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;opacity:0;
+        box-shadow:inset 0 0 0 1px rgba(41,151,255,.30),inset 0 0 32px rgba(41,151,255,.10);
+        transition:opacity 220ms ease;
+      }
+      html.motion-enhanced .service>*,html.motion-enhanced .project>*,
+      html.motion-enhanced .step>*,html.motion-enhanced .direct a.card>*{
+        position:relative;z-index:1;
+      }
+      @media (hover:hover) and (pointer:fine){
+        html.motion-enhanced .service:hover::before,html.motion-enhanced .project:hover::before,
+        html.motion-enhanced .step:hover::before,html.motion-enhanced .direct a.card:hover::before,
+        html.motion-enhanced .service:hover::after,html.motion-enhanced .project:hover::after,
+        html.motion-enhanced .step:hover::after,html.motion-enhanced .direct a.card:hover::after{opacity:1}
+        .hero .btn:active{transform:scale(.97)!important}
+      }
+
+      /* Parallaxe légère : l'image est très légèrement agrandie pour ne jamais
+         découvrir de bord vide dans son cadre. La facade Showroom n'est pas ciblée. */
+      .hero figure.media img.parallax-media,
+      .project figure img.parallax-media,
+      .gallery figure .ph img.parallax-media{
+        transform:translate3d(0,var(--parallax-y,0px),0) scale(1.07);
+        transition:transform 100ms linear;
+      }
+      @media (hover:hover) and (pointer:fine){
+        .hero figure.media:hover img{transform:scale(1.085)}
+        .hero figure.media:hover img.parallax-media{
+          transform:translate3d(0,var(--parallax-y,0px),0) scale(1.085);
+        }
+        .project:hover figure img.parallax-media,
+        .gallery figure:hover .ph img.parallax-media{
+          transform:translate3d(0,var(--parallax-y,0px),0) scale(1.095);
+        }
+      }
     </style>
     <script type="application/ld+json">
     {
@@ -950,6 +1056,116 @@
         window.setTimeout(function () {
           targets.forEach(function (el) { el.classList.add('is-visible'); });
         }, 4000);
+      })();
+    </script>
+
+    <script>
+      // Animations référencées : progression de lecture, halo Linear, boutons
+      // magnétiques et parallaxe légère. Tout est coupé en reduced-motion.
+      (function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+        document.documentElement.classList.add('motion-enhanced');
+        var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        // Barre de progression discrète, façon portfolio de studio.
+        var progress = document.createElement('div');
+        progress.className = 'scroll-progress';
+        progress.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(progress);
+        function updateProgress() {
+          var max = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          progress.style.transform = 'scaleX(' + ratio + ')';
+        }
+
+        // La lumière ambiante du hero se met en pause hors écran.
+        var hero = document.querySelector('.hero');
+        if (hero && 'IntersectionObserver' in window) {
+          new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              hero.classList.toggle('is-offscreen', !entry.isIntersecting);
+            });
+          }, { threshold: 0.02 }).observe(hero);
+        }
+
+        if (finePointer) {
+          // Halo qui suit le curseur dans les cartes, référence Linear.
+          document.querySelectorAll('.service, .project, .step, .direct a.card').forEach(function (card) {
+            var frame = 0;
+            var lastEvent = null;
+            card.addEventListener('pointermove', function (event) {
+              lastEvent = event;
+              if (frame) { return; }
+              frame = window.requestAnimationFrame(function () {
+                frame = 0;
+                var rect = card.getBoundingClientRect();
+                card.style.setProperty('--spot-x', (lastEvent.clientX - rect.left) + 'px');
+                card.style.setProperty('--spot-y', (lastEvent.clientY - rect.top) + 'px');
+              });
+            }, { passive: true });
+          });
+
+          // Boutons du hero légèrement magnétiques, micro-interaction sobre.
+          document.querySelectorAll('.hero .btn').forEach(function (button) {
+            button.addEventListener('pointermove', function (event) {
+              var rect = button.getBoundingClientRect();
+              var x = ((event.clientX - rect.left) / rect.width - 0.5) * 8;
+              var y = ((event.clientY - rect.top) / rect.height - 0.5) * 5;
+              button.style.transition = 'transform 160ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,color 150ms ease,border-color 150ms ease';
+              button.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';
+            }, { passive: true });
+            button.addEventListener('pointerleave', function () {
+              button.style.transition = 'transform 220ms cubic-bezier(.23,1,.32,1),background-color 150ms ease,color 150ms ease,border-color 150ms ease';
+              button.style.transform = '';
+            });
+          });
+        }
+
+        // Parallaxe très légère sur le hero, les réalisations et la galerie.
+        // Seules les images proches de l'écran sont recalculées, via rAF.
+        var parallaxImages = Array.prototype.slice.call(document.querySelectorAll(
+          '.hero figure.media img, .project > figure img, .gallery figure .ph img'
+        ));
+        parallaxImages.forEach(function (img) { img.classList.add('parallax-media'); });
+        var activeImages = new Set(parallaxImages);
+        function updateParallax() {
+          var viewportCenter = window.innerHeight / 2;
+          activeImages.forEach(function (img) {
+            var frame = img.parentElement;
+            if (!frame) { return; }
+            var rect = frame.getBoundingClientRect();
+            if (rect.bottom < -80 || rect.top > window.innerHeight + 80) { return; }
+            var offset = (viewportCenter - (rect.top + rect.height / 2)) / window.innerHeight;
+            var maxShift = Math.min(12, rect.height * 0.028);
+            var y = Math.max(-maxShift, Math.min(maxShift, offset * -18));
+            img.style.setProperty('--parallax-y', y.toFixed(2) + 'px');
+          });
+        }
+        if ('IntersectionObserver' in window) {
+          activeImages.clear();
+          var parallaxObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) { activeImages.add(entry.target); }
+              else { activeImages.delete(entry.target); }
+            });
+            requestScrollUpdate();
+          }, { rootMargin: '12% 0px 12% 0px', threshold: 0 });
+          parallaxImages.forEach(function (img) { parallaxObserver.observe(img); });
+        }
+
+        var scrollFrame = 0;
+        function requestScrollUpdate() {
+          if (scrollFrame) { return; }
+          scrollFrame = window.requestAnimationFrame(function () {
+            scrollFrame = 0;
+            updateProgress();
+            updateParallax();
+          });
+        }
+        window.addEventListener('scroll', requestScrollUpdate, { passive: true });
+        window.addEventListener('resize', requestScrollUpdate, { passive: true });
+        window.addEventListener('load', requestScrollUpdate);
+        requestScrollUpdate();
       })();
     </script>
   </body>
