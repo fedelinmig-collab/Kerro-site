@@ -525,6 +525,138 @@
         .project:active figure img{transform:scale(1.02)}
         .direct a.card:active .ic{transform:scale(1.06)}
       }
+    
+      /* ---------- Animations textes et fond vivant (16 dec. 2026) ----------
+         Apple : gros titres qui se devoilent mot par mot sous un masque,
+         flou qui se dissipe. Linear/Stripe : lumiere ambiante lente qui
+         derive, reagit au curseur et au scroll. Studios Awwwards : grain
+         film subtil, mot cle en degrade, soulignements animes.
+         Transform, opacity et filter uniquement. Tout est coupe en
+         prefers-reduced-motion (regle globale plus haut + JS qui ne
+         demarre pas). Aucun texte, photo ou credit modifie. */
+      section.alt{background:rgba(10,10,11,.68)}
+      .hero{background:transparent}
+      .ambient{
+        position:fixed;inset:-14vmax;z-index:-1;overflow:hidden;
+        pointer-events:none;will-change:transform;
+      }
+      .ambient .blob{position:absolute;border-radius:50%;will-change:transform,opacity}
+      .ambient .blob-a{
+        width:64vmax;height:64vmax;left:-20vmax;top:-26vmax;
+        background:radial-gradient(circle at 35% 35%,rgba(41,151,255,.21),rgba(41,151,255,.07) 42%,transparent 70%);
+        animation:blob-drift-a 26s ease-in-out infinite alternate;
+      }
+      .ambient .blob-b{
+        width:52vmax;height:52vmax;right:-22vmax;top:18vh;
+        background:radial-gradient(circle at 60% 40%,rgba(94,92,230,.16),rgba(94,92,230,.05) 45%,transparent 70%);
+        animation:blob-drift-b 32s ease-in-out infinite alternate;
+      }
+      .ambient .blob-c{
+        width:46vmax;height:46vmax;left:8vw;bottom:-30vmax;
+        background:radial-gradient(circle at 50% 50%,rgba(45,212,191,.10),rgba(45,212,191,.03) 45%,transparent 70%);
+        animation:blob-drift-c 38s ease-in-out infinite alternate;
+      }
+      @keyframes blob-drift-a{
+        from{transform:translate3d(0,0,0) scale(1);opacity:.85}
+        to{transform:translate3d(9vmax,6vmax,0) scale(1.12);opacity:1}
+      }
+      @keyframes blob-drift-b{
+        from{transform:translate3d(0,0,0) scale(1.08);opacity:.8}
+        to{transform:translate3d(-8vmax,9vmax,0) scale(.96);opacity:1}
+      }
+      @keyframes blob-drift-c{
+        from{transform:translate3d(0,0,0) scale(.95);opacity:.75}
+        to{transform:translate3d(7vmax,-7vmax,0) scale(1.1);opacity:1}
+      }
+      /* Grain film subtil, reference portfolios de studios video */
+      .ambient::before{
+        content:"";position:absolute;inset:-160px;opacity:.05;
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+        animation:grain-shift 900ms steps(4) infinite;
+      }
+      @keyframes grain-shift{
+        0%{transform:translate3d(0,0,0)}
+        25%{transform:translate3d(-38px,22px,0)}
+        50%{transform:translate3d(24px,-30px,0)}
+        75%{transform:translate3d(-16px,-42px,0)}
+        100%{transform:translate3d(0,0,0)}
+      }
+      /* Voile lumineux diagonal tres lent, reference Stripe */
+      .ambient::after{
+        content:"";position:absolute;left:-25%;top:-25%;width:150%;height:150%;
+        background:linear-gradient(115deg,transparent 32%,rgba(41,151,255,.055) 48%,rgba(125,211,252,.035) 56%,transparent 70%);
+        animation:sheen-drift 20s ease-in-out infinite alternate;will-change:transform;
+      }
+      @keyframes sheen-drift{
+        from{transform:translate3d(-5%,-2%,0)}
+        to{transform:translate3d(5%,3%,0)}
+      }
+      @media (max-width:759px){
+        .ambient .blob{opacity:.75}
+        .ambient::before{opacity:.035}
+      }
+
+      /* Gros titres : devoilement mot par mot sous masque, flou qui se dissipe.
+         Le texte reste du vrai texte, aria-label porte le titre complet. */
+      html.js h1.reveal,html.js h2.reveal{opacity:1;transform:none;transition:none}
+      .hero h1.split-done{animation:none}
+      .w-mask{
+        display:inline-block;overflow:hidden;vertical-align:bottom;
+        padding-bottom:.13em;margin-bottom:-.13em;
+      }
+      .w-inner{
+        display:inline-block;opacity:0;filter:blur(7px);
+        transform:translate3d(0,112%,0) rotate(2.5deg);transform-origin:0 100%;
+        transition:transform 780ms var(--ease-out-quint) var(--d,0ms),
+                   opacity 520ms ease var(--d,0ms),
+                   filter 640ms ease var(--d,0ms);
+        will-change:transform,opacity,filter;
+      }
+      .split-in .w-inner{transform:translate3d(0,0,0) rotate(0deg);opacity:1;filter:blur(0)}
+      /* Mot cle en degrade bleu vivant, un par titre au maximum */
+      .w-inner.w-key{
+        background:linear-gradient(100deg,var(--accent) 10%,#7dd3fc 45%,var(--accent-deep) 75%,var(--accent) 100%);
+        background-size:220% 100%;background-position:0% 50%;
+        -webkit-background-clip:text;background-clip:text;
+        -webkit-text-fill-color:transparent;color:transparent;
+        animation:key-shine 7s ease-in-out infinite alternate;
+      }
+      @keyframes key-shine{
+        from{background-position:0% 50%}
+        to{background-position:100% 50%}
+      }
+      /* Survol du titre : vague douce mot apres mot, bureau uniquement */
+      @media (hover:hover) and (pointer:fine){
+        h1.split-in:hover .w-inner,h2.split-in:hover .w-inner{
+          transform:translate3d(0,-.045em,0);transition-delay:var(--hd,0ms);
+        }
+      }
+      /* Etiquettes de section : interlettrage qui se resserre, facon Apple */
+      .track-pre{
+        opacity:0;letter-spacing:.34em;transform:translate3d(0,6px,0);
+        transition:opacity 600ms ease,letter-spacing 780ms var(--ease-out-quint),
+                   transform 700ms var(--ease-out-quint);
+      }
+      .track-in{opacity:1;letter-spacing:.02em;transform:translate3d(0,0,0)}
+      /* Soulignement anime des liens texte */
+      nav.top a.navlink,.text-link,footer a,.project a,.credits a{
+        background-image:linear-gradient(currentColor,currentColor);
+        background-repeat:no-repeat;background-size:0% 1.5px;background-position:0 calc(100% - 5px);
+        transition:background-size 380ms var(--ease-out-quint),color 150ms ease,transform 150ms ease;
+      }
+      .text-link,footer a{background-position:0 calc(100% - 8px)}
+      @media (hover:hover) and (pointer:fine){
+        nav.top a.navlink:hover,.text-link:hover,footer a:hover,
+        .project a:hover,.credits a:hover{background-size:100% 1.5px}
+      }
+      nav.top a.navlink:focus-visible,.text-link:focus-visible,footer a:focus-visible,
+      .project a:focus-visible,.credits a:focus-visible{background-size:100% 1.5px}
+      .stat b{font-variant-numeric:tabular-nums}
+      @media (prefers-reduced-motion: reduce){
+        .ambient{display:none}
+        .w-inner{opacity:1!important;filter:none!important;transform:none!important}
+        .track-pre{opacity:1;letter-spacing:.02em;transform:none}
+      }
     </style>
     <script type="application/ld+json">
     {
@@ -1227,6 +1359,164 @@
         window.addEventListener('resize', requestScrollUpdate, { passive: true });
         window.addEventListener('load', requestScrollUpdate);
         requestScrollUpdate();
+      })();
+    </script>
+  
+    <script>
+      // animations-textes-fond-vivant : titres mot par mot, fond ambiant
+      // reactif, etiquettes, compteur. Coupe entierement en reduced-motion.
+      (function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+        var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        /* ----- Fond vivant : blobs lumineux, grain, voile diagonal ----- */
+        var ambient = document.createElement('div');
+        ambient.className = 'ambient';
+        ambient.setAttribute('aria-hidden', 'true');
+        ambient.innerHTML = '<span class="blob blob-a"></span><span class="blob blob-b"></span><span class="blob blob-c"></span>';
+        document.body.insertBefore(ambient, document.body.firstChild);
+
+        var targetX = 0, targetY = 0, curX = 0, curY = 0, ambientFrame = 0;
+        function scrollOffset() {
+          var max = document.documentElement.scrollHeight - window.innerHeight;
+          var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          return ratio * -52;
+        }
+        function ambientStep() {
+          ambientFrame = 0;
+          var goalY = targetY + scrollOffset();
+          curX += (targetX - curX) * 0.055;
+          curY += (goalY - curY) * 0.055;
+          ambient.style.transform = 'translate3d(' + curX.toFixed(2) + 'px,' + curY.toFixed(2) + 'px,0)';
+          if (Math.abs(targetX - curX) > 0.08 || Math.abs(goalY - curY) > 0.08) {
+            ambientFrame = window.requestAnimationFrame(ambientStep);
+          }
+        }
+        function ambientKick() {
+          if (!ambientFrame) { ambientFrame = window.requestAnimationFrame(ambientStep); }
+        }
+        if (finePointer) {
+          window.addEventListener('pointermove', function (event) {
+            targetX = (event.clientX / window.innerWidth - 0.5) * 30;
+            targetY = (event.clientY / window.innerHeight - 0.5) * 20;
+            ambientKick();
+          }, { passive: true });
+        }
+        window.addEventListener('scroll', ambientKick, { passive: true });
+        window.addEventListener('resize', ambientKick, { passive: true });
+        ambientKick();
+
+        /* ----- Gros titres : devoilement mot par mot ----- */
+        var keyWords = ['images.', 'visible.', 'Parlons-en.'];
+        var headings = Array.prototype.slice.call(document.querySelectorAll('h1, h2'));
+        headings.forEach(function (heading) {
+          if (heading.children.length) { return; }
+          var text = heading.textContent.replace(/\s+/g, ' ').trim();
+          if (!text) { return; }
+          heading.setAttribute('aria-label', text);
+          heading.textContent = '';
+          text.split(' ').forEach(function (word, i) {
+            if (i > 0) { heading.appendChild(document.createTextNode(' ')); }
+            var mask = document.createElement('span');
+            mask.className = 'w-mask';
+            mask.setAttribute('aria-hidden', 'true');
+            var inner = document.createElement('span');
+            inner.className = 'w-inner' + (keyWords.indexOf(word) !== -1 ? ' w-key' : '');
+            inner.style.setProperty('--d', Math.min(i * 55, 550) + 'ms');
+            inner.style.setProperty('--hd', Math.min(i * 28, 280) + 'ms');
+            inner.textContent = word;
+            mask.appendChild(inner);
+            heading.appendChild(mask);
+          });
+          heading.classList.add('split-done');
+        });
+        function revealHeading(heading) { heading.classList.add('split-in'); }
+        var heroTitle = document.querySelector('.hero h1');
+        if ('IntersectionObserver' in window) {
+          var headingObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                revealHeading(entry.target);
+                headingObserver.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.3, rootMargin: '0px 0px -6% 0px' });
+          headings.forEach(function (heading) {
+            if (heading !== heroTitle) { headingObserver.observe(heading); }
+          });
+        } else {
+          headings.forEach(revealHeading);
+        }
+        if (heroTitle) {
+          window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+              window.setTimeout(function () { revealHeading(heroTitle); }, 90);
+            });
+          });
+        }
+        /* Filet de securite : aucun titre ne reste masque */
+        window.setTimeout(function () { headings.forEach(revealHeading); }, 3800);
+
+        /* ----- Etiquettes : interlettrage qui se resserre ----- */
+        var labels = Array.prototype.slice.call(document.querySelectorAll('.hero .kicker, section .label'));
+        labels.forEach(function (label) { label.classList.add('track-pre'); });
+        if ('IntersectionObserver' in window) {
+          var labelObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('track-in');
+                labelObserver.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.4 });
+          labels.forEach(function (label) { labelObserver.observe(label); });
+        } else {
+          labels.forEach(function (label) { label.classList.add('track-in'); });
+        }
+        window.setTimeout(function () {
+          labels.forEach(function (label) { label.classList.add('track-in'); });
+        }, 3800);
+
+        /* ----- Compteur du chiffre cle, texte final strictement identique ----- */
+        document.querySelectorAll('.stat b').forEach(function (el) {
+          var original = el.textContent.replace(/\s+/g, ' ').trim();
+          var match = original.match(/^([\d ]+)(.*)$/);
+          if (!match) { return; }
+          var target = parseInt(match[1].replace(/ /g, ''), 10);
+          if (!target) { return; }
+          var suffix = match[2] || '';
+          el.setAttribute('aria-label', original);
+          var span = document.createElement('span');
+          span.setAttribute('aria-hidden', 'true');
+          span.textContent = original;
+          el.textContent = '';
+          el.appendChild(span);
+          function format(n) {
+            return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + suffix;
+          }
+          function run() {
+            var start = null;
+            function tick(now) {
+              if (!start) { start = now; }
+              var t = Math.min(1, (now - start) / 1500);
+              var eased = 1 - Math.pow(1 - t, 3);
+              span.textContent = t >= 1 ? original : format(Math.round(target * eased));
+              if (t < 1) { window.requestAnimationFrame(tick); }
+            }
+            window.requestAnimationFrame(tick);
+          }
+          if ('IntersectionObserver' in window) {
+            var counterObserver = new IntersectionObserver(function (entries) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                  run();
+                  counterObserver.unobserve(entry.target);
+                }
+              });
+            }, { threshold: 0.5 });
+            counterObserver.observe(el);
+          }
+        });
       })();
     </script>
   </body>
