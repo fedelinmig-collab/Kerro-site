@@ -303,6 +303,61 @@
       .skip-link{position:absolute;left:-9999px;top:0;z-index:1000;background:#ffffff;color:#000000;padding:12px 16px;font-weight:600;text-decoration:none;border-radius:0 0 8px 0}
       .skip-link:focus{left:0}
       .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    
+      /* ---------- Animations sobres (principes animate-skill, CSS pur) ----------
+         Entrées ease-out 200-300 ms, survols 150 ms, micro-interactions 100-150 ms.
+         Transform et opacity uniquement pour les mouvements, aucun décalage de mise en page. */
+      :root{
+        --ease-out-quint:cubic-bezier(.23,1,.32,1);
+        --ease-out-cubic:cubic-bezier(.33,1,.68,1);
+        --ease-in-out-cubic:cubic-bezier(.645,.045,.355,1);
+      }
+      nav.top a.navlink,nav.top a.navcta,.btn,.text-link,.filters button,.chips button,
+      footer a,.project a{
+        transition:transform 150ms ease,background-color 150ms ease,color 150ms ease,border-color 150ms ease;
+      }
+      .btn:active,.filters button:active,.chips button:active,nav.top a.navcta:active{transform:scale(.97);transition-duration:100ms}
+      input[type="text"],textarea,select{transition:border-color 150ms ease,background-color 150ms ease}
+      input[type="text"]:focus,textarea:focus,select:focus{border-color:var(--accent)}
+      .direct .ic{transition:transform 200ms var(--ease-out-quint)}
+      .skills span{transition:transform 150ms ease,background-color 150ms ease,color 150ms ease}
+      .service figure img,.project figure img,.gallery figure .ph img,
+      .afropean-grid .ph img,.bts figure img,.split figure img,.hero figure.media img{
+        transition:transform 300ms var(--ease-out-quint);
+      }
+      .service,.project,.step,.afropean,.about-card,form.brief,.direct a.card{
+        transition:transform 200ms var(--ease-out-quint),box-shadow 200ms var(--ease-out-quint),background-color 150ms ease;
+      }
+      /* Apparition au scroll : active uniquement si JS tourne et sans reduced-motion.
+         Sans JS, tout le contenu reste visible. */
+      html.js .reveal{opacity:0;transform:translateY(14px)}
+      html.js .reveal.is-visible{
+        opacity:1;transform:translateY(0);
+        transition:opacity 300ms var(--ease-out-cubic) var(--reveal-delay,0ms),
+                   transform 300ms var(--ease-out-quint) var(--reveal-delay,0ms),
+                   box-shadow 200ms var(--ease-out-quint),background-color 150ms ease;
+      }
+      @media (hover:hover) and (pointer:fine){
+        nav.top a.navlink:hover{background:rgba(255,255,255,.08)}
+        .btn:hover{transform:translateY(-1px)}
+        .btn:active{transform:scale(.97)}
+        .filters button:hover,.chips button:hover{transform:translateY(-1px)}
+        .service:hover,.project:hover,.step:hover,.direct a.card:hover{
+          transform:translateY(-4px);box-shadow:0 12px 24px rgba(0,0,0,.35);
+        }
+        html.js .reveal.is-visible.service:hover,html.js .reveal.is-visible.project:hover,
+        html.js .reveal.is-visible.step:hover,html.js .reveal.is-visible.direct-card:hover{
+          transform:translateY(-4px);transition-delay:0ms;
+        }
+        .direct a.card:hover .ic{transform:scale(1.06)}
+        .skills span:hover{transform:translateY(-2px);background:var(--line);color:var(--ink)}
+        .service:hover figure img,.project:hover figure img,.gallery figure:hover .ph img,
+        .afropean-grid figure:hover .ph img,.bts figure:hover img,.split figure:hover img{transform:scale(1.03)}
+        .hero figure.media:hover img{transform:scale(1.015)}
+      }
+      @media (prefers-reduced-motion: reduce){
+        html.js .reveal,html.js .reveal.is-visible{opacity:1!important;transform:none!important}
+      }
     </style>
     <script type="application/ld+json">
     {
@@ -844,6 +899,57 @@
           facade.replaceWith(iframe);
           iframe.focus();
         });
+      })();
+    </script>
+  
+    <script>
+      // Apparitions douces au scroll (animate-skill) : transform + opacity, 300 ms ease-out,
+      // léger décalage en cascade plafonné. Aucune animation si prefers-reduced-motion.
+      (function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+        if (!('IntersectionObserver' in window)) { return; }
+        document.documentElement.classList.add('js');
+        var selectors = [
+          '.hero .kicker', '.hero h1', '.hero p.lead', '.hero .cta-row',
+          '.hero figure.media', '.hero .meta',
+          'section .label', 'section h2', '.section-intro',
+          '.service', '.afropean', '.project', '.gallery figure',
+          '.step', '.bts figure', '.bts-cap', '.split figure', '.split > div',
+          '.about-card', '.direct a.card', 'form.brief'
+        ];
+        var seen = new Set();
+        var targets = [];
+        selectors.forEach(function (sel) {
+          document.querySelectorAll(sel).forEach(function (el) {
+            if (!seen.has(el)) { seen.add(el); targets.push(el); }
+          });
+        });
+        // Cascade par groupe de frères et sœurs, 60 ms par cran, 180 ms maximum
+        var byParent = new Map();
+        targets.forEach(function (el) {
+          var parent = el.parentElement;
+          if (!byParent.has(parent)) { byParent.set(parent, []); }
+          byParent.get(parent).push(el);
+        });
+        byParent.forEach(function (group) {
+          group.forEach(function (el, i) {
+            el.style.setProperty('--reveal-delay', Math.min(i, 3) * 60 + 'ms');
+          });
+        });
+        targets.forEach(function (el) { el.classList.add('reveal'); });
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+        targets.forEach(function (el) { observer.observe(el); });
+        // Filet de sécurité : rien ne doit rester invisible
+        window.setTimeout(function () {
+          targets.forEach(function (el) { el.classList.add('is-visible'); });
+        }, 4000);
       })();
     </script>
   </body>
